@@ -1,0 +1,30 @@
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)/$(MSBuildToolsVersion)/Microsoft.Common.props" />
+  <PropertyGroup>
+    <ProjectGuid>{0D608097-EF36-4607-911E-41C964577691}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <OutputPath>bin/$(Configuration)/</OutputPath>
+    <RootNamespace>Servis.Business</RootNamespace>
+    <AssemblyName>Business</AssemblyName>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <DevExpressDir Condition="'$(DevExpressDir)' == ''">$(MSBuildProgramFiles32)/DevExpress 18.1/Components/Bin/Framework</DevExpressDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+
+    <ProjectReference Include="../Entities/Entities.csproj"><Project>{A76FD467-B235-49F5-B831-90988B0BFE81}</Project><Name>Entities</Name></ProjectReference>
+    <ProjectReference Include="../DataAccess/DataAccess.csproj"><Project>{09CB0D53-1088-4920-B29C-5CA1F65F8A5A}</Project><Name>DataAccess</Name></ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)/Microsoft.CSharp.targets" />
+</Project>

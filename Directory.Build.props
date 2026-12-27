@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <RuntimeIdentifiers>win</RuntimeIdentifiers>
+  </PropertyGroup>
+  <Target Name="RemoveIncompatibleEfAnalyzer" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Microsoft.EntityFrameworkCore.Analyzers'" />
+    </ItemGroup>
+  </Target>
+</Project>

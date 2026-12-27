@@ -1,0 +1,66 @@
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)/$(MSBuildToolsVersion)/Microsoft.Common.props" />
+  <PropertyGroup>
+    <ProjectGuid>{9DF4059A-4BB3-472A-9EDF-7021DBFE031A}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <OutputPath>bin/$(Configuration)/Sanliurfa/</OutputPath>
+    <RootNamespace>Servis.UI</RootNamespace>
+    <AssemblyName>OgrenciServis</AssemblyName>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <DevExpressDir Condition="'$(DevExpressDir)' == ''">$(MSBuildProgramFiles32)/DevExpress 18.1/Components/Bin/Framework</DevExpressDir>
+    <SqliteNativeVersion>2.1.2</SqliteNativeVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="..\..\tests\SmokeTest.cs">
+      <Link>Tests\SmokeTest.cs</Link>
+    </Compile>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="$(SqliteNativeVersion)" />
+
+
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="DevExpress.Data.v18.1"><HintPath>$(DevExpressDir)/DevExpress.Data.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Utils.v18.1"><HintPath>$(DevExpressDir)/DevExpress.Utils.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraEditors.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraEditors.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraBars.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraBars.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraGrid.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraGrid.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraLayout.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraLayout.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraCharts.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraCharts.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraCharts.v18.1.UI"><HintPath>$(DevExpressDir)/DevExpress.XtraCharts.v18.1.UI.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Charts.v18.1.Core"><HintPath>$(DevExpressDir)/DevExpress.Charts.v18.1.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Printing.v18.1.Core"><HintPath>$(DevExpressDir)/DevExpress.Printing.v18.1.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraPrinting.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraPrinting.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraReports.v18.1"><HintPath>$(DevExpressDir)/DevExpress.XtraReports.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Office.v18.1.Core"><HintPath>$(DevExpressDir)/DevExpress.Office.v18.1.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.RichEdit.v18.1.Core"><HintPath>$(DevExpressDir)/DevExpress.RichEdit.v18.1.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.RichEdit.v18.1.Export"><HintPath>$(DevExpressDir)/DevExpress.RichEdit.v18.1.Export.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.DataAccess.v18.1"><HintPath>$(DevExpressDir)/DevExpress.DataAccess.v18.1.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Sparkline.v18.1.Core"><HintPath>$(DevExpressDir)/DevExpress.Sparkline.v18.1.Core.dll</HintPath><Private>true</Private></Reference>
+    <ProjectReference Include="../Entities/Entities.csproj"><Project>{A76FD467-B235-49F5-B831-90988B0BFE81}</Project><Name>Entities</Name></ProjectReference>
+    <ProjectReference Include="../DataAccess/DataAccess.csproj"><Project>{09CB0D53-1088-4920-B29C-5CA1F65F8A5A}</Project><Name>DataAccess</Name></ProjectReference>
+    <ProjectReference Include="../Business/Business.csproj"><Project>{0D608097-EF36-4607-911E-41C964577691}</Project><Name>Business</Name></ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)/Microsoft.CSharp.targets" />
+  <Target Name="CopySqliteNativeLibraries" AfterTargets="Build">
+    <ItemGroup>
+      <SqliteNative Include="$(NuGetPackageRoot)/sqlitepclraw.lib.e_sqlite3/$(SqliteNativeVersion)/runtimes/win-x86/native/e_sqlite3.dll">
+        <Architecture>win-x86</Architecture>
+      </SqliteNative>
+      <SqliteNative Include="$(NuGetPackageRoot)/sqlitepclraw.lib.e_sqlite3/$(SqliteNativeVersion)/runtimes/win-x64/native/e_sqlite3.dll">
+        <Architecture>win-x64</Architecture>
+      </SqliteNative>
+    </ItemGroup>
+    <Copy SourceFiles="@(SqliteNative)" DestinationFiles="@(SqliteNative->'$(OutDir)runtimes/%(Architecture)/native/%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

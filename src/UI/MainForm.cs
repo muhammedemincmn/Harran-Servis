@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using System.Linq;
-using System.Threading;
 using System.Windows.Forms;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraBars.Ribbon;
@@ -298,66 +297,6 @@ namespace Servis.UI
             page.Button("PDF", page.ExportPdf);
             refresh();
             return page;
-        }
-
-        private Control AssistantPage()
-        {
-            var panel = new PanelControl();
-            var controls = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6, 6, 0, 0) };
-            var date = new DateEdit { DateTime = DateTime.Today, Width = 125 };
-            var prompt = new TextEdit { Dock = DockStyle.Top, Height = 31 };
-            prompt.Properties.NullValuePrompt = "Örnek: Bu ay tahsilat ve giderleri özetle.";
-            prompt.Properties.ShowNullValuePromptWhenFocused = true;
-            var result = new MemoEdit { Dock = DockStyle.Fill };
-            result.Properties.ReadOnly = true;
-            var send = new SimpleButton { Text = "Asistana sor", Width = 112 };
-            var debtors = new SimpleButton { Text = "Borçluları yerel görüntüle", Width = 187 };
-            var reminder = new SimpleButton { Text = "Hatırlatma taslağı", Width = 146 };
-            reminder.Click += (sender, args) => prompt.Text = "Açık servis borcu için yer tutucular içeren kısa bir hatırlatma taslağı yaz.";
-            debtors.Click += (sender, args) => Feedback.Run(this, () =>
-            {
-                if (!(date.EditValue is DateTime period)) throw new ValidationException("Dönem ayını seçin.");
-                var rows = operations.Debts().Where(x => x.Period.Year == period.Year && x.Period.Month == period.Month
-                    && x.Remaining > 0).Select(x => x.Student + "  •  " + x.Remaining.ToString("c")).ToList();
-                result.Text = rows.Count == 0 ? "Seçilen dönemde açık borç yok." :
-                    "Yerel borç kayıtları\r\n\r\n" + string.Join("\r\n", rows);
-            });
-            send.Click += async (sender, args) =>
-            {
-                if (!(date.EditValue is DateTime month) || string.IsNullOrWhiteSpace(prompt.Text))
-                {
-                    result.Text = "Dönem ayını seçin ve bir soru yazın.";
-                    return;
-                }
-
-                send.Enabled = false;
-                result.Text = "Yanıt bekleniyor…";
-                try
-                {
-                    var answer = await new HttpServiceAssistant(operations).AskAsync(prompt.Text.Trim(), month, CancellationToken.None);
-                    if (!result.IsDisposed)
-                    {
-                        var summary = operations.Summary(month);
-                        result.Text = "Uygulama verisi • " + month.ToString("MM/yyyy")
-                            + " | Tahsilat: " + summary.Income.ToString("c") + " | Gider: " + summary.Expense.ToString("c")
-                            + "\r\n\r\nYapay zekâ yanıtı\r\n" + answer;
-                    }
-                }
-                catch (ValidationException error) { if (!result.IsDisposed) result.Text = error.Message; }
-                catch (Exception) { if (!result.IsDisposed) result.Text = "Yapay zekâ servisine ulaşılamadı veya yanıt süresi doldu."; }
-                finally { if (!send.IsDisposed) send.Enabled = true; }
-            };
-            var note = new LabelControl { Dock = DockStyle.Top, Height = 30,
-                Text = "Sorunuz harici API’ye iletilir. Ad, telefon, adres veya öğrenci numarası yazmayın." };
-            controls.Controls.Add(date);
-            controls.Controls.Add(send);
-            controls.Controls.Add(debtors);
-            controls.Controls.Add(reminder);
-            panel.Controls.Add(result);
-            panel.Controls.Add(prompt);
-            panel.Controls.Add(note);
-            panel.Controls.Add(controls);
-            return panel;
         }
 
         private sealed class FinanceRow

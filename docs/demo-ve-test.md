@@ -27,3 +27,9 @@ Demo tekrar açıldığında kayıtlar korunur. İlk oluşturulan veritabanında
 | Gider ve aylık toplam | Kaydedilen gider ile tahsilatlar doğru aylık tutarlara yansır. |
 | Excel ve makbuz | DevExpress Excel dosyası ve XtraReport PDF makbuzu üretir. |
 | Asistan ayarı | API ayarı yoksa uygulama Türkçe bir yapılandırma uyarısı verir. |
+
+## Canlı asistan kontrolü
+
+Kurgusal Aralık 2026 verileriyle yapılan canlı sorguda 945.425 TL tahsilat, 270.266 TL gider ve 675.159 TL net gelir doğrulandı. Yerel listede 152 açık borç görüldü. Filo toplamı 516 koltuk, dolu koltuk sayısı 420 ve doluluk oranı %81,40 çıktı. Uygulama araçları doluluk oranına göre karşılaştırarak en yüksek oranı paylaşan üç aracı asistana iletti. Canlı yanıt bu üç aracı %95 dolulukla gösterdi.
+
+Otomatik testler yerel ayar hatalarını denetler. Canlı kontrol için yapılandırılmış bir API hesabı gerekir.

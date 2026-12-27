@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Authentication;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,7 +22,10 @@ namespace Servis.Business
 
     public sealed class HttpServiceAssistant : IServiceAssistant
     {
-        private static readonly HttpClient Client = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+        private static readonly HttpClient Client = new HttpClient(new HttpClientHandler
+        {
+            SslProtocols = SslProtocols.Tls12
+        }) { Timeout = TimeSpan.FromSeconds(25) };
         private readonly Operations operations;
         private readonly string settingsFile;
 
@@ -94,6 +98,18 @@ namespace Servis.Business
                 throw new ValidationException("Proje klasöründeki .env dosyasına SERVIS_AI_KEY değerini girin ve kaydedin.");
 
             var summary = operations.Summary(month);
+            int seats = summary.Vehicles.Sum(x => x.Capacity);
+            int occupied = summary.Vehicles.Sum(x => x.Occupied);
+            var vehicles = summary.Vehicles.Select((vehicle, index) => new
+            {
+                Sira = index + 1,
+                Kapasite = vehicle.Capacity,
+                Dolu = vehicle.Occupied,
+                BosKoltuk = vehicle.Capacity - vehicle.Occupied,
+                DolulukYuzdesi = Math.Round(100m * vehicle.Occupied / vehicle.Capacity, 2)
+            }).ToList();
+            var highest = vehicles.Select(x => x.DolulukYuzdesi).DefaultIfEmpty().Max();
+            var mostFree = vehicles.Select(x => x.BosKoltuk).DefaultIfEmpty().Max();
             var debts = operations.Debts().Where(x => x.Period.Year == month.Year && x.Period.Month == month.Month).ToList();
             var context = new
             {
@@ -106,10 +122,17 @@ namespace Servis.Business
                 DonemBorclarinaIslenenOdeme = debts.Sum(x => x.Paid),
                 KalanBorc = debts.Sum(x => x.Remaining),
                 AcikBorcAdedi = debts.Count(x => x.Remaining > 0),
-                Araclar = summary.Vehicles.Select((vehicle, index) => new
+                GuncelFilo = new
                 {
-                    Sira = index + 1, vehicle.Capacity, vehicle.Occupied
-                })
+                    AracSayisi = summary.Vehicles.Count,
+                    Kapasite = seats,
+                    DoluKoltuk = occupied,
+                    BosKoltuk = seats - occupied,
+                    DolulukYuzdesi = seats == 0 ? 0m : Math.Round(100m * occupied / seats, 2)
+                },
+                EnYuksekDoluluk = vehicles.Where(x => x.DolulukYuzdesi == highest),
+                EnFazlaBosKoltuk = vehicles.Where(x => x.BosKoltuk == mostFree),
+                Araclar = vehicles
             };
 
             var payload = new
@@ -119,7 +142,10 @@ namespace Servis.Business
                 {
                     new { role = "system", content = "Türkçe bir servis yönetim asistanısın. Yalnızca verilen toplamları kullan. "
                         + "Hesaplanmamış sonuç veya kişi bilgisi üretme. Bilgi eksikse açıkça belirt. "
-                        + "Hatırlatma taslağında kişi ve tutar için yer tutucu kullan. Para tutarları TL. "
+                    + "Filo özetinde GuncelFilo değerlerini kullan. Araç karşılaştırması istenirse yalnızca "
+                    + "EnYuksekDoluluk veya EnFazlaBosKoltuk listesini kullan ve eşitlikleri belirt. "
+                    + "Hatırlatma taslağında kişi ve tutar için yer tutucu kullan. Para tutarları TL. "
+                    + "Sayıları Türkçe biçimde yaz (1.250,50 TL). Düz metin kullan. "
                         + "Bağlam: " + JsonConvert.SerializeObject(context) },
                     new { role = "user", content = question }
                 }

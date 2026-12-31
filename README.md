@@ -2,7 +2,9 @@
 
 Şanlıurfa'da çalışan kurgusal bir servis işletmesi için geliştirilen Windows masaüstü uygulaması. Öğrenci ve veli kayıtlarını, araç atamalarını, aylık borçları ve tahsilatları tek ekrandan yönetir. Nesne Tabanlı Programlama dersi için hazırlanmıştır.
 
-[Proje raporu ve diyagramlar](docs/rapor.md) · [Canlı demo ve test senaryoları](docs/demo-ve-test.md) · [Örnek veriler](samples/)
+**[Proje raporu ve diyagramlar (PDF)](docs/Harran-Servis-Raporu.pdf)**
+
+[Canlı demo ve test senaryoları](docs/demo-ve-test.md) · [Örnek veriler](samples/)
 
 ![Harran Servis panelinde aylık gelir, gider ve araç doluluğu](docs/images/genel-bakis.png)
 
@@ -27,7 +29,7 @@ Visual Studio ile geliştirmek için [OgrenciServis.sln](OgrenciServis.sln) dosy
 | [tests](tests/) | UI projesine bağlı uçtan uca test kodu |
 | [scripts](scripts/) | Release derlemesi ve test komutları |
 | [samples](samples/) | Şanlıurfa demo verilerinin CSV ve Excel kopyaları |
-| [docs](docs/) | Rapor, ER ve UML diyagramları, demo senaryosu ve ekran görüntüleri |
+| [docs](docs/) | [Markdown raporu ve diyagramlar](docs/rapor.md), demo senaryosu ve ekran görüntüleri |
 
 ## Veritabanı ve demo
 
